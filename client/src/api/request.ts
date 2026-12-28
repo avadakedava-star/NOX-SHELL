@@ -16,6 +16,9 @@ export interface ApiResponse<T = unknown> {
 
 /** 默认服务端地址 */
 const DEFAULT_SERVER_URL = 'http://localhost:8091'
+const productionDefaultUrl = import.meta.env.VITE_API_SAME_ORIGIN === 'true'
+  ? window.location.origin
+  : DEFAULT_SERVER_URL
 
 /**
  * 服务端基础地址
@@ -25,7 +28,7 @@ const DEFAULT_SERVER_URL = 'http://localhost:8091'
  */
 let baseUrl: string = import.meta.env.DEV
   ? ''
-  : (localStorage.getItem('walissh_server_url') || DEFAULT_SERVER_URL)
+  : (localStorage.getItem('walissh_server_url') || productionDefaultUrl)
 
 /** 获取当前服务端地址（显示用，空字符串时返回默认值） */
 export function getBaseUrl(): string {
@@ -52,7 +55,7 @@ export function setBaseUrl(url: string): void {
     // dev 模式：只有用户明确设置了非默认地址才直连，否则走 proxy
     baseUrl = (!trimmed || trimmed === DEFAULT_SERVER_URL) ? '' : trimmed
   } else {
-    baseUrl = trimmed || DEFAULT_SERVER_URL
+    baseUrl = trimmed || productionDefaultUrl
   }
   if (trimmed && trimmed !== DEFAULT_SERVER_URL) {
     localStorage.setItem('walissh_server_url', trimmed)

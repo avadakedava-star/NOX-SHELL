@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
-  <groupId>cn.bugstack.ai</groupId>
-  <artifactId>nox-shell-server</artifactId>
+  <groupId>io.noxshell.ai</groupId>
+  <artifactId>walissh-server</artifactId>
   <version>1.0</version>
   <packaging>pom</packaging>
   <repositories>
@@ -24,14 +24,6 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <google.adk.version>1.2.0</google.adk.version>
   </properties>
-  <developers>
-    <developer>
-      <name>xiaofuge</name>
-      <email>184172133@qq.com</email>
-      <organization>fuzhengwei</organization>
-      <organizationUrl>https://github.com/fuzhengwei</organizationUrl>
-    </developer>
-  </developers>
   <licenses>
     <license>
       <name>Apache License, Version 2.0</name>
@@ -178,56 +170,41 @@
         <artifactId>spring-ai-agent-utils</artifactId>
         <version>0.4.2</version>
       </dependency>
-      <!-- 设计模式框架 -->
-      <dependency>
-        <groupId>cn.bugstack.wrench</groupId>
-        <artifactId>xfg-wrench-starter-design-framework</artifactId>
-        <version>3.0.0</version>
-      </dependency>
       <!-- 工程模块 -->
       <dependency>
-        <groupId>cn.bugstack.ai</groupId>
-        <artifactId>nox-shell-server-api</artifactId>
+        <groupId>io.noxshell.ai</groupId>
+        <artifactId>walissh-server-api</artifactId>
         <version>1.0</version>
       </dependency>
       <dependency>
-        <groupId>cn.bugstack.ai</groupId>
-        <artifactId>nox-shell-server-domain</artifactId>
+        <groupId>io.noxshell.ai</groupId>
+        <artifactId>walissh-server-domain</artifactId>
         <version>1.0</version>
       </dependency>
       <dependency>
-        <groupId>cn.bugstack.ai</groupId>
-        <artifactId>nox-shell-server-infrastructure</artifactId>
+        <groupId>io.noxshell.ai</groupId>
+        <artifactId>walissh-server-infrastructure</artifactId>
         <version>1.0</version>
       </dependency>
       <dependency>
-        <groupId>cn.bugstack.ai</groupId>
-        <artifactId>nox-shell-server-types</artifactId>
+        <groupId>io.noxshell.ai</groupId>
+        <artifactId>walissh-server-types</artifactId>
         <version>1.0</version>
       </dependency>
       <dependency>
-        <groupId>cn.bugstack.ai</groupId>
-        <artifactId>nox-shell-server-trigger</artifactId>
+        <groupId>io.noxshell.ai</groupId>
+        <artifactId>walissh-server-trigger</artifactId>
         <version>1.0</version>
       </dependency>
       <dependency>
-        <groupId>cn.bugstack.ai</groupId>
-        <artifactId>nox-shell-server-case</artifactId>
+        <groupId>io.noxshell.ai</groupId>
+        <artifactId>walissh-server-case</artifactId>
         <version>1.0</version>
       </dependency>
     </dependencies>
   </dependencyManagement>
   <build>
     <plugins>
-      <!-- maven 脚手架 -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-archetype-plugin</artifactId>
-        <version>3.2.0</version>
-        <configuration>
-          <outputDirectory>${project.build.directory}/ai-agent-scaffold-lite-archetype</outputDirectory>
-        </configuration>
-      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -267,32 +244,32 @@
         <activeByDefault>true</activeByDefault>
       </activation>
       <properties>
-        <java_jvm>-Xms1G -Xmx1G -server  -XX:MaxPermSize=256M -Xss256K -Dspring.profiles.active=dev -XX:+DisableExplicitGC -XX:+UseG1GC  -XX:LargePageSizeInBytes=128m -XX:+UseFastAccessorMethods -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/export/Logs/ai-agent-scaffold-lite-boot -Xloggc:/export/Logs/ai-agent-scaffold-lite-boot/gc-ai-agent-scaffold-lite-boot.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps</java_jvm>
+        <java_jvm>-Xms1G -Xmx1G -server  -XX:MaxPermSize=256M -Xss256K -Dspring.profiles.active=dev -XX:+DisableExplicitGC -XX:+UseG1GC  -XX:LargePageSizeInBytes=128m -XX:+UseFastAccessorMethods -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/export/Logs/walissh-server-boot -Xloggc:/export/Logs/walissh-server-boot/gc-walissh-server-boot.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps</java_jvm>
         <profileActive>dev</profileActive>
       </properties>
     </profile>
     <profile>
       <id>test</id>
       <properties>
-        <java_jvm>-Xms1G -Xmx1G -server  -XX:MaxPermSize=256M -Xss256K -Dspring.profiles.active=test -XX:+DisableExplicitGC -XX:+UseG1GC  -XX:LargePageSizeInBytes=128m -XX:+UseFastAccessorMethods -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/export/Logs/ai-agent-scaffold-lite-boot -Xloggc:/export/Logs/ai-agent-scaffold-lite-boot/gc-ai-agent-scaffold-lite-boot.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps</java_jvm>
+        <java_jvm>-Xms1G -Xmx1G -server  -XX:MaxPermSize=256M -Xss256K -Dspring.profiles.active=test -XX:+DisableExplicitGC -XX:+UseG1GC  -XX:LargePageSizeInBytes=128m -XX:+UseFastAccessorMethods -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/export/Logs/walissh-server-boot -Xloggc:/export/Logs/walissh-server-boot/gc-walissh-server-boot.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps</java_jvm>
         <profileActive>test</profileActive>
       </properties>
     </profile>
     <profile>
       <id>prod</id>
       <properties>
-        <java_jvm>-Xms6G -Xmx6G -server  -XX:MaxPermSize=256M -Xss256K -Dspring.profiles.active=release -XX:+DisableExplicitGC -XX:+UseG1GC  -XX:LargePageSizeInBytes=128m -XX:+UseFastAccessorMethods -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/export/Logs/fq-mall-activity-app -Xloggc:/export/Logs/ai-agent-scaffold-lite-boot/gc-ai-agent-scaffold-lite-boot.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps</java_jvm>
+        <java_jvm>-Xms6G -Xmx6G -server  -XX:MaxPermSize=256M -Xss256K -Dspring.profiles.active=release -XX:+DisableExplicitGC -XX:+UseG1GC  -XX:LargePageSizeInBytes=128m -XX:+UseFastAccessorMethods -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/export/Logs/fq-mall-activity-app -Xloggc:/export/Logs/walissh-server-boot/gc-walissh-server-boot.log -XX:+PrintGCDetails -XX:+PrintGCDateStamps</java_jvm>
         <profileActive>prod</profileActive>
       </properties>
     </profile>
   </profiles>
   <modules>
-    <module>nox-shell-server-api</module>
-    <module>nox-shell-server-app</module>
-    <module>nox-shell-server-domain</module>
-    <module>nox-shell-server-trigger</module>
-    <module>nox-shell-server-infrastructure</module>
-    <module>nox-shell-server-types</module>
-    <module>nox-shell-server-case</module>
+    <module>walissh-server-api</module>
+    <module>walissh-server-app</module>
+    <module>walissh-server-domain</module>
+    <module>walissh-server-trigger</module>
+    <module>walissh-server-infrastructure</module>
+    <module>walissh-server-types</module>
+    <module>walissh-server-case</module>
   </modules>
 </project>

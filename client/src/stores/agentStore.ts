@@ -42,7 +42,7 @@ interface AgentStore {
   deleteSession: (id: string) => void
   clearSessionMessages: (id: string) => void
   renameSession: (id: string, name: string) => void
-  ensureBackendSession: () => Promise<string | null>
+  ensureBackendSession: (executionMode?: agentApi.ChatExecutionMode) => Promise<string | null>
   sendMessage: (content: string, terminalSessionId?: string | null, approvedCommand?: CommandApproval) => Promise<void>
   setApprovalResult: (approvalId: string, status: string, kind?: CommandApproval['kind']) => void
   loadPersistedSessions: () => void
@@ -682,7 +682,7 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
     })
   },
 
-  ensureBackendSession: async () => {
+  ensureBackendSession: async (executionMode = agentApi.getChatExecutionMode()) => {
     const state = get()
     const sessionId = state.currentSessionId
     if (!sessionId) return null
@@ -699,7 +699,7 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
       throw new Error('未选择智能体')
     }
 
-    const backendSessionId = await agentApi.createSession(agentId, DEFAULT_USER_ID)
+    const backendSessionId = await agentApi.createSession(agentId, DEFAULT_USER_ID, executionMode)
     set((currentState) => {
       const sessions = new Map(currentState.sessions)
       const current = sessions.get(sessionId)
@@ -763,7 +763,8 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
     let hadError = false
 
     try {
-      const backendSessionId = await get().ensureBackendSession()
+      const executionMode = agentApi.getChatExecutionMode()
+      const backendSessionId = await get().ensureBackendSession(executionMode)
       if (!backendSessionId) {
         throw new Error('创建后端会话失败')
       }
@@ -785,6 +786,7 @@ export const useAgentStore = create<AgentStore>((set, get) => ({
           agentId,
           userId: DEFAULT_USER_ID,
           sessionId: backendSessionId,
+          executionMode,
           message: approvedCommand ? approvalContinuation(content, approvedCommand) : content,
           permissionMode: approvedCommand ? 'approval' : undefined,
           terminalSessionId: targetTerminalSessionId || undefined,

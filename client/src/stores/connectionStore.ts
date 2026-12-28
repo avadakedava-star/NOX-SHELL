@@ -27,7 +27,7 @@ interface ConnectionStore {
   // 获取连接列表
   fetchConnections: (userId?: string) => Promise<void>
   // 创建连接
-  createConnection: (payload: SshConnectionPayload) => Promise<boolean>
+  createConnection: (payload: SshConnectionPayload) => Promise<string | null>
   // 更新连接
   updateConnection: (payload: SshConnectionPayload) => Promise<boolean>
   // 删除连接
@@ -84,7 +84,7 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
   terminalSessions: {},
   serverStatus: {
     connected: false,
-    url: 'http://localhost:8091',
+    url: getBaseUrl(),
   },
   serverUrl: getBaseUrl(),
   loading: false,
@@ -116,14 +116,19 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => ({
         await get().fetchConnections()
         // 自动选中新创建的连接
         const newConn = dtoToConnection(res.data)
-        set({ currentConnectionId: newConn.id })
-        return true
+        set((state) => ({
+          currentConnectionId: newConn.id,
+          connections: state.connections.some((connection) => connection.id === newConn.id)
+            ? state.connections
+            : [newConn, ...state.connections],
+        }))
+        return newConn.id
       }
       set({ error: res.info || '创建连接失败' })
-      return false
+      return null
     } catch {
       set({ error: '网络错误，无法连接服务器' })
-      return false
+      return null
     }
   },
 

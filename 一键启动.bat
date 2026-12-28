@@ -1,9 +1,9 @@
 @echo off
 setlocal
 chcp 65001 >nul
-title final-test
+title NOX Shell
 cd /d "%~dp0"
-echo 正在启动 final-test，请稍等……
+echo 正在启动 NOX Shell，请稍等……
 powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0start-local.ps1" %*
 if errorlevel 1 (
     echo.

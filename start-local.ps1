@@ -2,16 +2,19 @@
 
 $ErrorActionPreference = 'Stop'
 $taskRoot = $PSScriptRoot
-$taskJava = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin\java.exe' } else { (Get-Command java.exe -ErrorAction Stop).Source }
+$taskJava = 'D:\Java\jdk-17\bin\java.exe'
+if (!(Test-Path -LiteralPath $taskJava)) {
+    $taskJava = (Get-Command java.exe -ErrorAction Stop).Source
+}
 if ([string]::IsNullOrWhiteSpace($ServerJarName)) {
-    $taskCandidates = @('ai-agent-scaffold-lite-app.jar', 'ai-agent-tool-audit.jar', 'ai-agent-execution-policy.jar', 'ai-agent-execution-policy-relaxed.jar', 'ai-agent-execution-policy-systemctl.jar', 'ai-agent-failure-limits.jar', 'ai-agent-command-approval.jar', 'ai-agent-approval-release.jar', 'ai-agent-blacklist-release.jar', 'ai-agent-status-queue-release.jar', 'ai-agent-run-finish-release.jar', 'ai-agent-human-summary-release.jar', 'ai-agent-long-task-release.jar', 'ai-agent-chat-mode-release.jar', 'ai-agent-terminal-binding-release.jar', 'ai-agent-progress-policy-release.jar', 'ai-agent-progress-policy-intent-fix.jar', 'ai-agent-permission-mode-release.jar', 'ai-agent-approval-refinement-release.jar', 'ai-agent-readonly-nginx-release.jar', 'ai-agent-explicit-approval-release.jar') |
-        ForEach-Object { Get-Item -LiteralPath (Join-Path $taskRoot "server\nox-shell-server-app\target\$_") -ErrorAction SilentlyContinue }
+    $taskCandidates = @('ai-agent-enhanced-memory.jar', 'walissh-server-app.jar', 'ai-agent-tool-audit.jar', 'ai-agent-execution-policy.jar', 'ai-agent-execution-policy-relaxed.jar', 'ai-agent-execution-policy-systemctl.jar', 'ai-agent-failure-limits.jar', 'ai-agent-command-approval.jar', 'ai-agent-approval-release.jar', 'ai-agent-blacklist-release.jar', 'ai-agent-status-queue-release.jar', 'ai-agent-run-finish-release.jar', 'ai-agent-human-summary-release.jar', 'ai-agent-long-task-release.jar', 'ai-agent-chat-mode-release.jar', 'ai-agent-terminal-binding-release.jar', 'ai-agent-progress-policy-release.jar', 'ai-agent-progress-policy-intent-fix.jar', 'ai-agent-permission-mode-release.jar', 'ai-agent-approval-refinement-release.jar', 'ai-agent-readonly-nginx-release.jar', 'ai-agent-explicit-approval-release.jar') |
+        ForEach-Object { Get-Item -LiteralPath (Join-Path $taskRoot "server\walissh-server-app\target\$_") -ErrorAction SilentlyContinue }
     $ServerJarName = ($taskCandidates | Sort-Object LastWriteTime -Descending | Select-Object -First 1).Name
 }
-if ([string]::IsNullOrWhiteSpace($ServerJarName)) { throw '请先按联调说明打包后端。' }
-$taskJar = Join-Path $taskRoot "server\nox-shell-server-app\target\$ServerJarName"
-if (!(Test-Path -LiteralPath $taskJava)) { throw "请将 JAVA_HOME 指向有效的 JDK 安装目录。当前 Java 路径：$taskJava" }
-if (!(Test-Path -LiteralPath $taskJar)) { throw '请先按联调说明打包后端。' }
+if ([string]::IsNullOrWhiteSpace($ServerJarName)) { throw '请先按 README.md 打包后端。' }
+$taskJar = Join-Path $taskRoot "server\walissh-server-app\target\$ServerJarName"
+if (!(Test-Path -LiteralPath $taskJava)) { throw "请修改脚本中的 JDK 路径：$taskJava" }
+if (!(Test-Path -LiteralPath $taskJar)) { throw '请先按 README.md 打包后端。' }
 if (!(Test-Path -LiteralPath (Join-Path $taskRoot 'client\node_modules\vite\bin\vite.js'))) { throw '请先在 client 目录运行 npm ci。' }
 New-Item -ItemType Directory -Path (Join-Path $taskRoot 'java-tmp') -Force | Out-Null
 if (!(Get-NetTCPConnection -State Listen -LocalPort 8091 -ErrorAction SilentlyContinue)) {
@@ -34,7 +37,7 @@ if (!(Get-NetTCPConnection -State Listen -LocalPort 5173 -ErrorAction SilentlyCo
     $taskClientRoot = Join-Path $taskRoot 'client'
     $taskPython = (Get-Command pythonw.exe -ErrorAction Stop).Source
     $taskFrontendScript = Join-Path $taskClientRoot 'scripts\supervise-dev.py'
-    $taskFrontendName = 'NOX-SHELL-final-test-frontend'
+    $taskFrontendName = 'NOX-SHELL-noxshell-frontend'
     $taskAction = New-ScheduledTaskAction `
         -Execute $taskPython `
         -Argument ('"' + $taskFrontendScript + '" "' + $taskNode + '"') `

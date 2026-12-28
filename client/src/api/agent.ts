@@ -62,11 +62,11 @@ export async function queryAgentList(): Promise<AgentConfig[]> {
 }
 
 /** 创建对话会话 */
-export async function createSession(agentId: string, userId: string): Promise<string> {
+export async function createSession(agentId: string, userId: string, executionMode = getChatExecutionMode()): Promise<string> {
   const res = await fetch(`${getRequestBaseUrl()}${BASE}/create_session`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ agentId, userId }),
+    body: JSON.stringify({ agentId, userId, executionMode }),
   })
   if (!res.ok) {
     throw new Error(`创建会话失败: ${res.statusText}`)

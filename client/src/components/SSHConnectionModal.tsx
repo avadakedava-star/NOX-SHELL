@@ -19,17 +19,17 @@ interface SSHConnectionModalProps {
 }
 
 type AuthMethod = 'password' | 'privateKey'
-type Tab = 'basic' | 'auth' | 'advanced'
+type Tab = 'basic' | 'advanced'
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'basic', label: '基本信息' },
-  { id: 'auth', label: '认证' },
+  { id: 'basic', label: '连接信息' },
   { id: 'advanced', label: '高级' },
 ]
 
 export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConnectionModalProps) {
-  const { createConnection, updateConnection, error, clearError } = useConnectionStore()
+  const { createConnection, updateConnection, connect, error, clearError } = useConnectionStore()
   const isEditing = !!editingConnection
+  const [createdConnectionId, setCreatedConnectionId] = useState<string | null>(null)
 
   const [tab, setTab] = useState<Tab>('basic')
   const [authMethod, setAuthMethod] = useState<AuthMethod>('password')
@@ -54,6 +54,7 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
     clearError()
     setErrors({})
     setTab('basic')
+    setCreatedConnectionId(null)
     if (editingConnection) {
       setName(editingConnection.name)
       setHost(editingConnection.host)
@@ -92,34 +93,32 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
 
   const validate = useCallback(() => {
     const errs: Record<string, string> = {}
-    if (!name.trim()) errs.name = '连接名称不能为空'
     if (!host.trim()) errs.host = '主机地址不能为空'
     else if (!/^[a-zA-Z0-9._:\-一-龥]+$/.test(host.trim())) errs.host = '主机地址包含不支持的字符'
     if (!username.trim()) errs.username = '用户名不能为空'
     // 编辑模式下留空表示沿用原凭据
     if (!isEditing && authMethod === 'password' && !password) errs.password = '密码不能为空'
     if (!isEditing && authMethod === 'privateKey' && !privateKey.trim()) errs.privateKey = '私钥内容不能为空'
-    if (!Number.isFinite(port) || port < 1 || port > 65535) errs.port = '端口需在 1–65535 之间'
+    if (!Number.isInteger(port) || port < 1 || port > 65535) errs.port = '端口需在 1–65535 之间'
     setErrors(errs)
     if (Object.keys(errs).length > 0) {
-      const firstTab = errs.name || errs.host || errs.port ? 'basic' : 'auth'
-      setTab(firstTab)
+      setTab('basic')
     }
     return Object.keys(errs).length === 0
-  }, [name, host, username, password, privateKey, port, authMethod, isEditing])
+  }, [host, username, password, privateKey, port, authMethod, isEditing])
 
   const handleConnect = useCallback(async () => {
-    if (!validate()) return
+    if (submitting || !validate()) return
     setSubmitting(true)
     const payload: SshConnectionPayload = {
-      connectionId: editingConnection?.id,
-      connectionName: name.trim(),
+      connectionId: editingConnection?.id ?? createdConnectionId ?? undefined,
+      connectionName: name.trim() || host.trim(),
       host: host.trim(),
       port,
       username: username.trim(),
       authType: authMethod === 'password' ? AuthType.PASSWORD : AuthType.PRIVATE_KEY,
       password: authMethod === 'password' && password ? password : undefined,
-      privateKey: authMethod === 'privateKey' ? privateKey : undefined,
+      privateKey: authMethod === 'privateKey' && privateKey.trim() ? privateKey : undefined,
       userId: 'default',
       connectTimeout: connectionTimeout,
       keepaliveInterval: keepAliveInterval,
@@ -127,10 +126,24 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
       compression: enableCompression,
       strictHostKeyCheck: true,
     }
-    const ok = isEditing ? await updateConnection(payload) : await createConnection(payload)
-    setSubmitting(false)
-    if (ok) onClose()
-  }, [validate, editingConnection, name, host, port, username, authMethod, password, privateKey, connectionTimeout, keepAliveInterval, startupCommand, enableCompression, isEditing, updateConnection, createConnection, onClose])
+    try {
+      if (isEditing) {
+        if (await updateConnection(payload)) onClose()
+        return
+      }
+      let connectionId = createdConnectionId
+      if (connectionId) {
+        if (!await updateConnection(payload)) return
+      } else {
+        connectionId = await createConnection(payload)
+        if (!connectionId) return
+        setCreatedConnectionId(connectionId)
+      }
+      if (await connect(connectionId)) onClose()
+    } finally {
+      setSubmitting(false)
+    }
+  }, [submitting, validate, editingConnection, createdConnectionId, name, host, port, username, authMethod, password, privateKey, connectionTimeout, keepAliveInterval, startupCommand, enableCompression, isEditing, updateConnection, createConnection, connect, onClose])
 
   useEffect(() => {
     if (!open) return
@@ -183,23 +196,6 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
         <div className="dialog-body">
           {tab === 'basic' && (
             <div className="form-grid">
-              <div className="field">
-                <label className="field-label" htmlFor="ssh-name">
-                  连接名称 <span className="req">必填</span>
-                </label>
-                <input
-                  id="ssh-name"
-                  className="input"
-                  value={name}
-                  onChange={(e) => patch(setName, 'name')(e.target.value)}
-                  placeholder="例如：prod-web-01"
-                  aria-invalid={!!errors.name}
-                  autoFocus
-                />
-                {errors.name && <p className="field-error"><Icon.Alert size={10} />{errors.name}</p>}
-                <p className="field-hint">只用于列表展示，建议和主机名保持一致。</p>
-              </div>
-
               <div className="form-row">
                 <div className="field">
                   <label className="field-label" htmlFor="ssh-host">
@@ -213,6 +209,7 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
                     placeholder="192.168.1.100 或 example.com"
                     aria-invalid={!!errors.host}
                     spellCheck={false}
+                    autoFocus
                   />
                   {errors.host && <p className="field-error"><Icon.Alert size={10} />{errors.host}</p>}
                 </div>
@@ -232,23 +229,6 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
                 </div>
               </div>
 
-              <div className="field">
-                <span className="field-label">连接命令预览</span>
-                <div className="preview-line">
-                  <span>$</span>
-                  <span>{preview}</span>
-                </div>
-              </div>
-
-              <div className="form-note">
-                <Icon.Info size={13} />
-                <span>请确认目标主机已启用 SSH 服务，且当前网络可以访问该端口。连接使用严格主机密钥检查。</span>
-              </div>
-            </div>
-          )}
-
-          {tab === 'auth' && (
-            <div className="form-grid">
               <div className="field">
                 <span className="field-label">认证方式</span>
                 <div className="segmented" role="group" aria-label="认证方式">
@@ -295,7 +275,6 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
                     autoComplete="new-password"
                   />
                   {errors.password && <p className="field-error"><Icon.Alert size={10} />{errors.password}</p>}
-                  <p className="field-hint">密码仅用于建立连接，不会显示在界面或对话中。</p>
                 </div>
               ) : (
                 <div className="field">
@@ -308,12 +287,12 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
                     className="textarea"
                     value={privateKey}
                     onChange={(e) => patch(setPrivateKey, 'privateKey')(e.target.value)}
-                    placeholder={'-----BEGIN OPENSSH PRIVATE KEY-----\n...\n-----END OPENSSH PRIVATE KEY-----'}
+                    placeholder={'-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----'}
                     aria-invalid={!!errors.privateKey}
                     spellCheck={false}
                   />
                   {errors.privateKey && <p className="field-error"><Icon.Alert size={10} />{errors.privateKey}</p>}
-                  <p className="field-hint">支持 RSA、ED25519 等 OpenSSH 格式，直接粘贴私钥全文。</p>
+                  <p className="field-hint">粘贴用于登录的 PEM 私钥全文。</p>
                 </div>
               )}
             </div>
@@ -321,6 +300,18 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
 
           {tab === 'advanced' && (
             <div className="form-grid">
+              <div className="field">
+                <label className="field-label" htmlFor="ssh-name">连接名称 <span className="opt">可选</span></label>
+                <input id="ssh-name" className="input" value={name} onChange={(e) => setName(e.target.value)}
+                  placeholder="默认使用主机地址" />
+              </div>
+              <div className="field">
+                <span className="field-label">连接命令预览</span>
+                <div className="preview-line">
+                  <span>$</span>
+                  <span>{preview}</span>
+                </div>
+              </div>
               <div className="field">
                 <span className="field-label">连接超时</span>
                 <div className="slider-row">
@@ -387,13 +378,6 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
                 />
               </div>
 
-              <div className="readonly-row">
-                <span>
-                  严格主机密钥检查
-                  <small>首次连接会校验主机指纹，不可在此关闭</small>
-                </span>
-                <span className="u-mono">ENABLED</span>
-              </div>
             </div>
           )}
 
@@ -415,7 +399,7 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConn
               ) : isEditing ? (
                 <><Icon.Check size={13} /> 保存修改</>
               ) : (
-                <><Icon.Plug size={13} /> 创建并连接</>
+                <><Icon.Plug size={13} /> {createdConnectionId ? '重试连接' : '创建并连接'}</>
               )}
             </button>
           </div>
