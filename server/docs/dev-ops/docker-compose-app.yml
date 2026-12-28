@@ -15,9 +15,9 @@ services:
       - ./nginx/html:/usr/share/nginx/html
     privileged: true
 
-#  walissh-server:
-#    image: system/walissh-server-app:1.0
-#    container_name: walissh-server
+#  nox-shell-server:
+#    image: system/nox-shell-server-app:1.0
+#    container_name: nox-shell-server
 #    restart: on-failure
 #    ports:
 #      - "8091:8091"

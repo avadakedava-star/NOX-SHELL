@@ -1,0 +1,5 @@
+spring:
+  config:
+    name: nox-shell-server-app
+  profiles:
+    active: dev

@@ -1,1 +1,1 @@
-docker stop walissh-server
+docker stop nox-shell-server

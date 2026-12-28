@@ -5,7 +5,7 @@
   <archetypes>
     <archetype>
       <groupId>io.noxshell.ai</groupId>
-      <artifactId>walissh-server-archetype</artifactId>
+      <artifactId>nox-shell-server-archetype</artifactId>
       <version>1.3</version>
       <description>Parent pom providing dependency and plugin management for applications built with Maven</description>
     </archetype>

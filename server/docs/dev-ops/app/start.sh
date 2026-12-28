@@ -1,5 +1,5 @@
-CONTAINER_NAME=walissh-server
-IMAGE_NAME=system/walissh-server-app:1.0
+CONTAINER_NAME=nox-shell-server
+IMAGE_NAME=system/nox-shell-server-app:1.0
 PORT=8091
 
 echo "容器部署开始 ${CONTAINER_NAME}"
